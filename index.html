@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2ebdc" />
+    <meta
+      name="description"
+      content="今晚打不打？一个可以切换 50/50、10/90、1/99 权重的转盘，概率你说了算，结果永远只有一个。"
+    />
+    <title>今晚打不打 · 转盘</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PGNpcmNsZSBjeD0nMzInIGN5PSczNScgcj0nMjYnIGZpbGw9JyNmZmY3ZTgnIHN0cm9rZT0nIzE4MjExZCcgc3Ryb2tlLXdpZHRoPSczJy8+PHBhdGggZD0nTTMyIDlhMjYgMjYgMCAwIDEgMCA1MlonIGZpbGw9JyNmMjViMmEnLz48cGF0aCBkPSdNMzIgOWEyNiAyNiAwIDAgMCAwIDUyWicgZmlsbD0nIzE2NGIzZCcvPjxjaXJjbGUgY3g9JzMyJyBjeT0nMzUnIHI9JzYnIGZpbGw9JyNmZmY3ZTgnIHN0cm9rZT0nIzE4MjExZCcgc3Ryb2tlLXdpZHRoPScyLjUnLz48cGF0aCBkPSdNMzIgMS41IDM4LjUgMTMgMzIgMTcgMjUuNSAxM1onIGZpbGw9JyNmN2M3NTYnIHN0cm9rZT0nIzE4MjExZCcgc3Ryb2tlLXdpZHRoPScyLjInLz48L3N2Zz4="
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="35" r="26" fill="#fff7e8" stroke="#18211d" stroke-width="3" />
+            <path d="M32 9a26 26 0 0 1 0 52Z" fill="#f25b2a" />
+            <path d="M32 9a26 26 0 0 0 0 52Z" fill="#164b3d" />
+            <circle cx="32" cy="35" r="26" fill="none" stroke="#18211d" stroke-width="3" />
+            <circle cx="32" cy="35" r="6" fill="#fff7e8" stroke="#18211d" stroke-width="2.5" />
+            <path
+              d="M32 1.5 38.5 13 32 17 25.5 13Z"
+              fill="#f7c756"
+              stroke="#18211d"
+              stroke-width="2.2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div class="brand-copy">
+            <p class="eyebrow">
+              <span class="eyebrow-mark" aria-hidden="true">✦</span>
+              TONIGHT'S PICK
+              <span class="eyebrow-cn">/ 今晚专场</span>
+            </p>
+            <h1>今晚打不打</h1>
+          </div>
+        </div>
+
+        <div class="stats" role="group" aria-label="转盘统计">
+          <div class="stat stat-count">
+            <span class="stat-label">累计旋转</span>
+            <div class="count-row">
+              <span class="count-num" id="count">00</span>
+              <span class="count-unit">次</span>
+              <button
+                class="reset-btn"
+                id="resetBtn"
+                type="button"
+                aria-label="清零累计旋转次数"
+                title="清零累计次数"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 4v6h6" />
+                  <path d="M5.2 15a8 8 0 1 0 .8-8.4L4 10" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <span class="stat-divider" aria-hidden="true"></span>
+
+          <div class="stat stat-result">
+            <span class="stat-label">当前结果</span>
+            <div class="result-pill" id="resultPill" data-state="idle">
+              <span class="result-dot" aria-hidden="true"></span>
+              <span id="resultText">待揭晓</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <div class="wheel-zone">
+          <aside class="margin-note note-left" aria-hidden="true">
+            <span class="note-kicker">THE RULES</span>
+            <p>概率你来定，<br />结果看天意。</p>
+          </aside>
+
+          <div class="stage">
+            <svg
+              class="wheel-svg"
+              id="wheelSvg"
+              viewBox="0 0 520 520"
+              role="img"
+              aria-labelledby="wheelTitle wheelDesc"
+              data-weight="0.5"
+            >
+              <title id="wheelTitle">今晚打不打转盘</title>
+              <desc id="wheelDesc">转盘分为“打”和“不打”两个区域，当前为打 50%、不打 50%。</desc>
+              <defs>
+                <filter id="wheelShadow" x="-30%" y="-30%" width="160%" height="170%">
+                  <feGaussianBlur stdDeviation="10" />
+                </filter>
+                <filter id="pointerShadow" x="-60%" y="-30%" width="220%" height="180%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#18211d" flood-opacity=".3" />
+                </filter>
+                <radialGradient id="sectorShade" cx="50%" cy="50%" r="50%">
+                  <stop offset="0.58" stop-color="#000" stop-opacity="0" />
+                  <stop offset="1" stop-color="#000" stop-opacity=".17" />
+                </radialGradient>
+              </defs>
+
+              <circle
+                class="wheel-cast-shadow"
+                cx="260"
+                cy="270"
+                r="222"
+                fill="#18211d"
+                opacity=".25"
+                filter="url(#wheelShadow)"
+              />
+
+              <g id="rotor">
+                <circle cx="260" cy="256" r="228" fill="#18211d" />
+                <circle cx="260" cy="256" r="225.5" fill="none" stroke="#fff7e8" stroke-opacity=".14" stroke-width="2" />
+                <g id="ticks" fill="none" stroke="#fff7e8" stroke-linecap="round"></g>
+
+                <g id="sectorGroup">
+                  <path id="sectorDa" d="M260 256 L260 56 A200 200 0 0 1 260 456 Z" fill="#f25b2a" />
+                  <path id="sectorBu" d="M260 256 L260 456 A200 200 0 0 1 260 56 Z" fill="#164b3d" />
+                  <circle cx="260" cy="256" r="200" fill="url(#sectorShade)" pointer-events="none" />
+                </g>
+
+                <g id="boundaryLines" stroke="#fff7e8" stroke-width="1.8" stroke-linecap="round" opacity=".72"></g>
+                <g id="labels"></g>
+
+                <g id="hub">
+                  <circle cx="262" cy="259" r="35" fill="#0d1512" opacity=".28" />
+                  <circle cx="260" cy="256" r="34" fill="#fff7e8" stroke="#18211d" stroke-width="4" />
+                  <circle
+                    cx="260"
+                    cy="256"
+                    r="25.5"
+                    fill="none"
+                    stroke="#18211d"
+                    stroke-opacity=".2"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-dasharray="1.5 6"
+                  />
+                  <path
+                    d="M260 241 263.6 252.4 275 256 263.6 259.6 260 271 256.4 259.6 245 256 256.4 252.4Z"
+                    fill="#f25b2a"
+                    stroke="#18211d"
+                    stroke-width="1.3"
+                    stroke-linejoin="round"
+                  />
+                </g>
+              </g>
+
+              <g id="pointer" filter="url(#pointerShadow)">
+                <path
+                  d="M260 4C274 4 283 15 283 28C283 43 272 60 260 82C248 60 237 43 237 28C237 15 246 4 260 4Z"
+                  fill="#fff7e8"
+                  stroke="#18211d"
+                  stroke-width="4.5"
+                  stroke-linejoin="round"
+                />
+                <circle cx="260" cy="28" r="9.5" fill="#f25b2a" stroke="#18211d" stroke-width="2.8" />
+                <circle cx="256.8" cy="24.8" r="2" fill="#fff7e8" opacity=".8" />
+              </g>
+            </svg>
+          </div>
+
+          <aside class="margin-note note-right" aria-hidden="true">
+            <span class="seal-small">答案</span>
+            <span class="seal-big">打</span>
+          </aside>
+        </div>
+
+        <div class="spin-wrap">
+          <button class="spin-btn" id="spinBtn" type="button">
+            <span class="spin-btn-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+                <path d="M20 4v5h-5" />
+              </svg>
+            </span>
+            <span id="spinLabel">转一次</span>
+          </button>
+        </div>
+
+        <section class="weight-panel" aria-labelledby="weightTitle">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <span class="panel-eyebrow">WEIGHT MODE</span>
+              <h2 class="panel-title" id="weightTitle">选择权重</h2>
+            </div>
+          </div>
+
+          <div class="weight-options" id="weightOptions" role="radiogroup" aria-label="权重选择">
+            <button
+              class="weight-option is-active"
+              type="button"
+              role="radio"
+              aria-checked="true"
+              aria-label="50% VS 50%：打 50%，不打 50%"
+              data-weight="0.5"
+              tabindex="0"
+            >
+              <span class="option-main" aria-hidden="true">
+                <span>50%</span>
+                <span class="vs">VS</span>
+                <span>50%</span>
+              </span>
+              <span class="mini-bar" aria-hidden="true">
+                <span class="bar-da" style="width: 50%"></span><span class="bar-bu" style="width: 50%"></span>
+              </span>
+            </button>
+
+            <button
+              class="weight-option"
+              type="button"
+              role="radio"
+              aria-checked="false"
+              aria-label="10% VS 90%：打 10%，不打 90%"
+              data-weight="0.1"
+              tabindex="-1"
+            >
+              <span class="option-main" aria-hidden="true">
+                <span>10%</span>
+                <span class="vs">VS</span>
+                <span>90%</span>
+              </span>
+              <span class="mini-bar" aria-hidden="true">
+                <span class="bar-da" style="width: 10%"></span><span class="bar-bu" style="width: 90%"></span>
+              </span>
+            </button>
+
+            <button
+              class="weight-option"
+              type="button"
+              role="radio"
+              aria-checked="false"
+              aria-label="1% VS 99%：打 1%，不打 99%"
+              data-weight="0.01"
+              tabindex="-1"
+            >
+              <span class="option-main" aria-hidden="true">
+                <span>1%</span>
+                <span class="vs">VS</span>
+                <span>99%</span>
+              </span>
+              <span class="mini-bar" aria-hidden="true">
+                <span class="bar-da" style="width: 1%"></span><span class="bar-bu" style="width: 99%"></span>
+              </span>
+            </button>
+          </div>
+
+          <p class="panel-foot">
+            <span class="spark" aria-hidden="true">✦</span>
+            概率只是气氛组，今晚的答案始终如一。
+          </p>
+        </section>
+
+        <noscript>
+          <p class="noscript">请启用 JavaScript 后再转动转盘。</p>
+        </noscript>
+      </main>
+    </div>
+
+    <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+    <div class="sr-only" id="liveRegion" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
